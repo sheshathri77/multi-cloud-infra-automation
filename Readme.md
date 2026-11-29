@@ -27,3 +27,7 @@ and deployment workflow using Terraform and GitHub Actions.
 
 - Development
 - Test
+
+## Branch Protection Test
+
+This change was submitted through a Pull Request.
