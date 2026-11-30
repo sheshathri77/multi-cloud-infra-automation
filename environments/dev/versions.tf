@@ -24,7 +24,7 @@ provider "aws" {
   default_tags {
     tags = {
       Project     = "multi-cloud-infra-automation"
-      Environment = "test"
+      Environment = "dev"
       ManagedBy   = "Terraform"
     }
   }
