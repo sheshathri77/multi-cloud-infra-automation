@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy-dev:
-    name: Plan and Apply - Dev
+  plan-dev:
+    name: Terraform Plan - Dev
     runs-on: ubuntu-latest
 
     defaults:
@@ -52,6 +52,60 @@ jobs:
 
       - name: Terraform Plan
         run: terraform plan -input=false -no-color -out=tfplan -var="environment=dev"
+
+      - name: Generate Terraform Plan Review
+        run: terraform show -no-color tfplan > tfplan-review.txt
+
+      - name: Upload Terraform Plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-dev-plan
+          path: |
+            environments/dev/tfplan
+            environments/dev/tfplan-review.txt
+          retention-days: 1
+
+
+
+  apply-dev:
+    name: Terraform Apply - Dev
+    runs-on: ubuntu-latest
+
+    needs: plan-dev
+
+    environment:
+      name: dev
+
+    defaults:
+      run:
+        working-directory: environments/dev
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+
+      - name: Download Terraform Plan
+        uses: actions/download-artifact@v4
+        with:
+          name: terraform-dev-plan
+          path: environments/dev
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::126052243093:role/GitHubActions-Terraform-Deploy
+          aws-region: ap-southeast-2
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Terraform Init
+        run: terraform init -input=false
 
       - name: Terraform Apply
         run: terraform apply -input=false -auto-approve tfplan

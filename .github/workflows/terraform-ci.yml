@@ -9,10 +9,15 @@ on:
 permissions:
   contents: read
 
+
 jobs:
   terraform-ci:
-    name: Terraform Format, Validate and Plan
+    name: Terraform Format and Validate
     runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        environment: [dev, test]
 
     steps:
       - name: Checkout repository
@@ -24,16 +29,13 @@ jobs:
           terraform_version: "1.17.2"
 
       - name: Terraform Format
+        if: matrix.environment == 'dev'
         run: terraform fmt -check -recursive
 
       - name: Terraform Init
-        working-directory: environments/dev
+        working-directory: environments/${{ matrix.environment }}
         run: terraform init -backend=false -input=false
 
       - name: Terraform Validate
-        working-directory: environments/dev
+        working-directory: environments/${{ matrix.environment }}
         run: terraform validate
-
-      - name: Terraform Plan
-        working-directory: environments/dev
-        run: terraform plan -input=false -no-color -var="environment=dev"
