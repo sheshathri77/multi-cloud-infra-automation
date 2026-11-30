@@ -47,6 +47,11 @@ jobs:
       - name: Terraform Init
         run: terraform init -input=false
 
+      - name: Untaint Existing Public Subnets
+        run: |
+          terraform untaint 'module.aws_network.aws_subnet.public[0]'
+          terraform untaint 'module.aws_network.aws_subnet.public[1]'
+
       - name: Terraform Validate
         run: terraform validate
 
