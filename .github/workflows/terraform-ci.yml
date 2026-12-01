@@ -17,7 +17,7 @@ jobs:
 
     strategy:
       matrix:
-        environment: [dev, test]
+        environment: [dev, test , azure-dev]
 
     steps:
       - name: Checkout repository
