@@ -27,3 +27,4 @@ and deployment workflow using Terraform and GitHub Actions.
 
 - Development
 - Test
+-Azure test
