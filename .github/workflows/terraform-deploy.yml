@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,6 +17,7 @@ concurrency:
 
 jobs:
   plan-dev:
+    if: github.event_name == 'push'
     name: Terraform Plan - Dev
     runs-on: ubuntu-latest
 
@@ -68,6 +70,7 @@ jobs:
 
 
   apply-dev:
+    if: github.event_name == 'push'
     name: Terraform Apply - Dev
     runs-on: ubuntu-latest
 
